@@ -1,0 +1,889 @@
+-- This script was generated using MoonVeil 2.1.1 [https://moonveil.cc]
+
+local tbl = {}
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local LocalPlayer = game:GetService("Players").LocalPlayer
+tbl["1"] = Instance.new("ScreenGui", CoreGui)
+tbl["1"].IgnoreGuiInset = true
+tbl["1"].DisplayOrder = 999999999
+tbl["1"].ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+tbl["1"].ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+tbl["1"].ResetOnSpawn = false
+tbl["2"] = Instance.new("ImageLabel", tbl["1"])
+tbl["2"].BorderSizePixel = 0
+tbl["2"].BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+tbl["2"].Image = "rbxassetid://106004218806602"
+tbl["2"].Size = UDim2.new(0, 498, 0, 339)
+tbl["2"].BorderColor3 = Color3.fromRGB(0, 0, 0)
+tbl["2"].BackgroundTransparency = 1
+tbl["2"].Position = UDim2.new(0.18619, 0, 0.25468, 0)
+tbl["3"] = Instance.new("TextLabel", tbl["2"])
+tbl["3"].TextWrapped = true
+tbl["3"].BorderSizePixel = 0
+tbl["3"].TextSize = 25
+tbl["3"].BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+tbl["3"].Font = Enum.Font.GothamBold
+tbl["3"].TextColor3 = Color3.fromRGB(255, 255, 255)
+tbl["3"].BackgroundTransparency = 1
+tbl["3"].Size = UDim2.new(0, 93, 0, 22)
+tbl["3"].BorderColor3 = Color3.fromRGB(0, 0, 0)
+tbl["3"].Text = "0"
+tbl["3"].Name = "CoinsCollected"
+tbl["3"].Position = UDim2.new(0.60241, 0, 0.43068, 0)
+tbl["4"] = Instance.new("TextLabel", tbl["2"])
+tbl["4"].TextWrapped = true
+tbl["4"].BorderSizePixel = 0
+tbl["4"].TextSize = 25
+tbl["4"].BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+tbl["4"].Font = Enum.Font.GothamBold
+tbl["4"].TextColor3 = Color3.fromRGB(255, 255, 255)
+tbl["4"].BackgroundTransparency = 1
+tbl["4"].Size = UDim2.new(0, 83, 0, 22)
+tbl["4"].BorderColor3 = Color3.fromRGB(0, 0, 0)
+tbl["4"].Text = "0"
+tbl["4"].Name = "CoinsPerHour"
+tbl["4"].Position = UDim2.new(0.61245, 0, 0.60177, 0)
+tbl["5"] = Instance.new("TextLabel", tbl["2"])
+tbl["5"].TextWrapped = true
+tbl["5"].BorderSizePixel = 0
+tbl["5"].TextSize = 25
+tbl["5"].BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+tbl["5"].Font = Enum.Font.GothamBold
+tbl["5"].TextColor3 = Color3.fromRGB(255, 255, 255)
+tbl["5"].BackgroundTransparency = 1
+tbl["5"].Size = UDim2.new(0, 88, 0, 22)
+tbl["5"].BorderColor3 = Color3.fromRGB(0, 0, 0)
+tbl["5"].Text = "00:00"
+tbl["5"].Name = "Timer"
+tbl["5"].Position = UDim2.new(0.61245, 0, 0.77581, 0)
+
+-- ===== Minimize / restore UI (works with mouse + mobile touch) =====
+local isTouch = UserInputService.TouchEnabled
+local panelScale = 1
+
+-- Shrink the whole panel on mobile so it fits the screen
+if isTouch then
+	local cam = workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(800, 400)
+	-- panel takes about 35% of screen width, and at most 55% of screen height
+	panelScale = math.clamp(math.min(vp.X * 0.35 / 498, vp.Y * 0.55 / 339), 0.3, 1)
+	local uiScale = Instance.new("UIScale")
+	uiScale.Name = "MobileScale"
+	uiScale.Scale = panelScale
+	uiScale.Parent = tbl["2"]
+end
+
+-- keep the touch target ~40px on screen even after the panel is scaled down
+local btnSize = isTouch and math.floor(40 / panelScale) or 30
+
+local function makeRound(obj, radius)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, radius)
+	corner.Parent = obj
+end
+
+-- Minimize button, top-right corner of the panel
+tbl["minBtn"] = Instance.new("TextButton", tbl["2"])
+tbl["minBtn"].Name = "MinimizeButton"
+tbl["minBtn"].AnchorPoint = Vector2.new(1, 0)
+tbl["minBtn"].Size = UDim2.new(0, btnSize, 0, btnSize)
+tbl["minBtn"].Position = UDim2.new(1, -10, 0, 10)
+tbl["minBtn"].BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+tbl["minBtn"].BackgroundTransparency = 0.25
+tbl["minBtn"].BorderSizePixel = 0
+tbl["minBtn"].Font = Enum.Font.GothamBold
+tbl["minBtn"].Text = "–"
+tbl["minBtn"].TextColor3 = Color3.fromRGB(255, 255, 255)
+tbl["minBtn"].TextSize = isTouch and math.floor(28 / panelScale) or 22
+tbl["minBtn"].AutoButtonColor = true
+tbl["minBtn"].ZIndex = 10
+makeRound(tbl["minBtn"], 8)
+
+-- Floating bubble shown while minimized (draggable, tap to restore)
+tbl["bubble"] = Instance.new("TextButton", tbl["1"])
+tbl["bubble"].Name = "RestoreBubble"
+tbl["bubble"].Size = UDim2.new(0, isTouch and 44 or 44, 0, isTouch and 44 or 44)
+tbl["bubble"].Position = UDim2.new(0, 20, 0, 80)
+tbl["bubble"].BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+tbl["bubble"].BackgroundTransparency = 0.15
+tbl["bubble"].BorderSizePixel = 0
+tbl["bubble"].Font = Enum.Font.GothamBold
+tbl["bubble"].Text = "+"
+tbl["bubble"].TextColor3 = Color3.fromRGB(255, 255, 255)
+tbl["bubble"].TextSize = isTouch and 30 or 24
+tbl["bubble"].AutoButtonColor = false
+tbl["bubble"].Visible = false
+tbl["bubble"].ZIndex = 20
+makeRound(tbl["bubble"], 100)
+
+local isMinimized = false
+
+local function setMinimized(state)
+	isMinimized = state
+	tbl["2"].Visible = not state
+	tbl["bubble"].Visible = state
+	if state then
+		-- put the bubble where the panel's top-left corner was
+		local abs = tbl["2"].AbsolutePosition
+		tbl["bubble"].Position = UDim2.fromOffset(abs.X, abs.Y)
+	end
+end
+
+tbl["minBtn"].Activated:Connect(function()
+	setMinimized(true)
+end)
+
+-- Drag the bubble; a tap (little movement) restores the panel
+do
+	local dragging = false
+	local startInput, startPos, moved
+	tbl["bubble"].InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			moved = 0
+			startInput = input.Position
+			startPos = tbl["bubble"].Position
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+					if moved < 8 then
+						setMinimized(false)
+					end
+				end
+			end)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging
+			and (input.UserInputType == Enum.UserInputType.MouseMovement
+				or input.UserInputType == Enum.UserInputType.Touch) then
+			local delta = input.Position - startInput
+			moved = math.max(moved, delta.Magnitude)
+			tbl["bubble"].Position = UDim2.new(
+				startPos.X.Scale, startPos.X.Offset + delta.X,
+				startPos.Y.Scale, startPos.Y.Offset + delta.Y
+			)
+		end
+	end)
+end
+
+-- Optional: RightShift toggles minimize on keyboard devices
+UserInputService.InputBegan:Connect(function(input, processed)
+	if not processed and input.KeyCode == Enum.KeyCode.RightShift then
+		setMinimized(not isMinimized)
+	end
+end)
+-- ===== end minimize UI =====
+local flag = false
+local Position
+local Position1
+tbl["2"].InputBegan:Connect(function(input)
+	if
+		input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch
+	then
+		flag = true
+		Position = input.Position
+		Position1 = tbl["2"].Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				flag = false
+			end
+		end)
+	end
+end)
+UserInputService.InputChanged:Connect(function(input)
+	if
+		flag
+			and (input.UserInputType == Enum.UserInputType.MouseMovement
+				or input.UserInputType == Enum.UserInputType.Touch)
+	then
+		local v1 = (input.Position - Position) / panelScale
+		tbl["2"].Position = UDim2.new(
+			Position1.X.Scale,
+			Position1.X.Offset + v1.X,
+			Position1.Y.Scale,
+			Position1.Y.Offset + v1.Y
+		)
+	end
+end)
+local flag1 = false
+local v2
+local num = 0
+local v1 = os.time()
+local num1 = 28
+local num2 = 3.5
+local tbl1 = {}
+local connection
+local v3
+
+local function func()
+	local Character = LocalPlayer.Character
+
+	if Character then
+		local HumanoidRootPart = Character:FindFirstChild("HumanoidRootPart")
+		local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+
+		if HumanoidRootPart and Humanoid then
+			return HumanoidRootPart, Humanoid
+		end
+	end
+
+	return nil, nil
+end
+
+local function func1()
+	local v1 = table.pack(workspace:GetChildren())
+	local v2, v3, v4 = ipairs(table.unpack(v1, 1, v1.n))
+	v1[1] = v3
+	v1[2] = v4
+
+	for _, v5 in v2, v3, v4 do
+		if
+			v5:FindFirstChild("CoinContainer")
+				or v5:GetAttribute("MapID") and v5:FindFirstChild("CoinContainer")
+		then
+			return v5
+		end
+	end
+
+	return nil
+end
+
+local function func2(arg1)
+	if not arg1 then
+		return nil
+	end
+
+	local v1 = func1()
+
+	if not v1 then
+		return nil
+	end
+
+	local CoinContainer = v1:FindFirstChild("CoinContainer")
+
+	if not CoinContainer then
+		return nil
+	end
+
+	local v7
+	local huge = math.huge
+	local v2 = table.pack(CoinContainer:GetChildren())
+	local v3, v4, v5 = ipairs(table.unpack(v2, 1, v2.n))
+	v2[1] = v4
+	v2[2] = v5
+
+	for _, v6 in v3, v4, v5 do
+		local CoinVisual = v6:FindFirstChild("CoinVisual")
+		local flag = false
+
+		if CoinVisual and not CoinVisual:GetAttribute("Collected") then
+			flag = true
+		elseif v6.Name == "Coin_Server" and not v6:GetAttribute("Collected") then
+			flag = true
+		end
+
+		if flag then
+			local Magnitude = (arg1.Position - v6.Position).Magnitude
+			if Magnitude < huge then
+				v7 = v6
+				huge = Magnitude
+			end
+		end
+	end
+
+	return v7
+end
+
+local function func3(arg1)
+	if arg1 then
+		if connection then
+			return
+		end
+		connection = RunService.Stepped:Connect(function()
+			local Character = LocalPlayer.Character
+
+			if not Character then
+				return
+			end
+
+			local v1 = table.pack(Character:GetDescendants())
+			local v2, v3, v4 = ipairs(table.unpack(v1, 1, v1.n))
+			v1[1] = v3
+			v1[2] = v4
+
+			for _, v5 in v2, v3, v4 do
+				if v5:IsA("BasePart") and v5.CanCollide then
+					if tbl1[v5] == nil then
+						tbl1[v5] = true
+					end
+					v5.CanCollide = false
+				end
+			end
+		end)
+	else
+		if connection then
+			connection:Disconnect()
+			connection = nil
+		end
+
+		for k in pairs(tbl1) do
+			pcall(function()
+				if k.Parent then
+					k.CanCollide = true
+				end
+			end)
+		end
+
+		tbl1 = {}
+	end
+end
+
+local function func4(arg1)
+	local Character = LocalPlayer.Character
+	local v1, v2 = func()
+	local v3 =
+		Character
+			and (Character:FindFirstChild("UpperTorso") or Character:FindFirstChild("Torso") or v1)
+
+	if not v1 or not v2 or not v3 then
+		return
+	end
+
+	local XeraFarmGyro = v3:FindFirstChild("XeraFarmGyro")
+	local XeraFarmVelocity = v3:FindFirstChild("XeraFarmVelocity")
+
+	if arg1 then
+		if XeraFarmGyro or XeraFarmVelocity then
+			return
+		end
+
+		local CFrame1 = v1.CFrame
+		local v4 =
+			CFrame.new(CFrame1.X, CFrame1.Y, CFrame1.Z) * CFrame.Angles(math.pi / 2, 0, math.pi / 2)
+		func3(true)
+		local xeraFarmGyro = Instance.new("BodyGyro")
+		xeraFarmGyro.Name = "XeraFarmGyro"
+		xeraFarmGyro.Parent = v3
+		xeraFarmGyro.P = 90000
+		xeraFarmGyro.MaxTorque = Vector3.new(9000000000, 9000000000, 9000000000)
+		xeraFarmGyro.CFrame = v4
+		local xeraFarmVelocity = Instance.new("BodyVelocity")
+		xeraFarmVelocity.Name = "XeraFarmVelocity"
+		xeraFarmVelocity.Parent = v3
+		xeraFarmVelocity.Velocity = Vector3.zero
+		xeraFarmVelocity.MaxForce = Vector3.new(9000000000, 9000000000, 9000000000)
+		v1.CFrame = v4
+		v2.PlatformStand = true
+	else
+		if XeraFarmGyro then
+			XeraFarmGyro:Destroy()
+		end
+
+		if XeraFarmVelocity then
+			XeraFarmVelocity:Destroy()
+		end
+
+		v2.PlatformStand = false
+		func3(false)
+	end
+end
+
+local function func5(arg1, arg2, arg3)
+	if not arg1 or not arg2 or not arg3 then
+		return
+	end
+
+	if v3 then
+		pcall(function()
+			v3:Cancel()
+		end)
+		v3 = nil
+	end
+
+	func4(true)
+	local v1 = (arg1.Position - arg3.Position).Magnitude / num1
+
+	if v1 > 15 then
+		v1 = 3
+	end
+
+	if v1 < 0.05 then
+		v1 = 0.05
+	end
+
+	arg1.Velocity = Vector3.zero
+	local v2 =
+		CFrame.new(arg3.Position.X, arg3.Position.Y - num2, arg3.Position.Z)
+			* CFrame.Angles(math.pi / 2, 0, math.pi / 2)
+	v3 = TweenService:Create(arg1, TweenInfo.new(v1, Enum.EasingStyle.Linear), {CFrame = v2})
+	v3:Play()
+	v3.Completed:Wait()
+	arg1.Velocity = Vector3.zero
+end
+
+local function func6(arg1)
+	if not arg1 or not arg1.Parent then
+		return true
+	end
+
+	local CoinVisual = arg1:FindFirstChild("CoinVisual")
+
+	if CoinVisual then
+		return CoinVisual:GetAttribute("Collected") == true or not CoinVisual.Parent
+	end
+
+	return arg1:GetAttribute("Collected") == true
+end
+
+local function func7()
+	if v2 then
+		return
+	end
+
+	num = 0
+	v1 = os.time()
+	tbl["3"].Text = "0"
+	tbl["4"].Text = "0"
+	tbl["5"].Text = "00:00"
+	task.spawn(function()
+		while flag1 do
+			local v2 = os.time() - v1
+			local v3 = string.format("%02d", math.floor(v2 / 60))
+			local v4 = string.format("%02d", v2 % 60)
+
+			if tbl["5"] and tbl["5"].Parent then
+				tbl["5"].Text = v3 .. ":" .. v4
+			end
+
+			task.wait(1)
+		end
+	end)
+	v2 = task.spawn(function()
+		while flag1 do
+			local _, result = pcall(function()
+				while flag1 do
+					local Character = LocalPlayer.Character
+					local humanoidRootPart, humanoid, v2, flag, v4, flag2, CoinVisual, Character1,
+						HumanoidRootPart1, Humanoid1, humanoidRootPart1, v5, humanoidRootPart1Ref,
+						v6, v7, v8
+
+					if Character then
+						local HumanoidRootPart = Character:FindFirstChild("HumanoidRootPart")
+						local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+
+						if HumanoidRootPart and Humanoid then
+							humanoidRootPart = HumanoidRootPart
+							humanoid = Humanoid
+
+							if
+								not humanoidRootPart
+									or not humanoid
+									or not LocalPlayer:GetAttribute("Alive")
+							then
+								if v3 then
+									pcall(function()
+										v3:Cancel()
+									end)
+									v3 = nil
+								end
+
+								func4(false)
+								task.wait(0.5)
+							else
+								v2 = func2(humanoidRootPart)
+								if v2 then
+									func5(humanoidRootPart, humanoid, v2)
+									flag = false
+									v4 = os.clock()
+
+									while flag1 and v2 and v2.Parent do
+										if not v2 or not v2.Parent then
+											flag2 = true
+										else
+											CoinVisual = v2:FindFirstChild("CoinVisual")
+											if CoinVisual then
+												flag2 =
+													CoinVisual:GetAttribute("Collected") == true
+														or not CoinVisual.Parent
+											else
+												flag2 = v2:GetAttribute("Collected") == true
+											end
+										end
+
+
+
+										if not flag2 then
+											if LocalPlayer:GetAttribute("Alive") then
+												Character1 = LocalPlayer.Character
+
+												if Character1 then
+													HumanoidRootPart1 = Character1:FindFirstChild(
+														"HumanoidRootPart"
+													)
+													Humanoid1 = Character1:FindFirstChildOfClass("Humanoid")
+
+													if HumanoidRootPart1 and Humanoid1 then
+														humanoidRootPart1 = HumanoidRootPart1
+
+														if humanoidRootPart1 then
+															v5 = func2(humanoidRootPart1)
+															if not (v5 and v5 ~= v2) then
+																humanoidRootPart1Ref = humanoidRootPart1
+																v6 = v2
+
+																if humanoidRootPart1Ref and v6 then
+																	if
+																		(humanoidRootPart1Ref.Position - v6.Position).Magnitude <= 8
+																	then
+																		pcall(function()
+																			v6.CFrame = CFrame.new(
+																				humanoidRootPart1Ref.Position
+																					+ Vector3.new(
+																						math.random(-80, 80) / 100,
+																						math.random(-50, 300) / 100,
+																						math.random(-80, 80) / 100
+																					)
+																			)
+																		end)
+																	end
+																end
+
+																if not (os.clock() - v4 > 4) then
+																	task.wait()
+																	continue
+																end
+															end
+														end
+
+														break
+													end
+												end
+
+												humanoidRootPart1 = nil
+
+												if humanoidRootPart1 then
+													v5 = func2(humanoidRootPart1)
+													if not (v5 and v5 ~= v2) then
+														humanoidRootPart1Ref = humanoidRootPart1
+														v6 = v2
+
+														if humanoidRootPart1Ref and v6 then
+															if
+																(humanoidRootPart1Ref.Position - v6.Position).Magnitude <= 8
+															then
+																pcall(function()
+																	v6.CFrame = CFrame.new(
+																		humanoidRootPart1Ref.Position
+																			+ Vector3.new(
+																				math.random(-80, 80) / 100,
+																				math.random(-50, 300) / 100,
+																				math.random(-80, 80) / 100
+																			)
+																	)
+																end)
+															end
+														end
+
+														if not (os.clock() - v4 > 4) then
+															task.wait()
+															continue
+														end
+													end
+												end
+											end
+										end
+
+										break
+									end
+
+									if func6(v2) then
+										flag = true
+									end
+
+									if flag then
+										num = num + 1
+										if tbl["3"] and tbl["3"].Parent then
+											tbl["3"].Text = tostring(num)
+										end
+									end
+
+									v7 = os.time() - v1
+
+									if v7 > 0 then
+										v8 = math.floor(num / v7 * 3600)
+										if tbl["4"] and tbl["4"].Parent then
+											tbl["4"].Text = tostring(v8)
+										end
+									elseif tbl["4"] and tbl["4"].Parent then
+										tbl["4"].Text = "0"
+									end
+								else
+									if v3 then
+										pcall(function()
+											v3:Cancel()
+										end)
+										v3 = nil
+									end
+
+									func4(false)
+									task.wait(0.5)
+								end
+							end
+
+							continue
+						end
+					end
+
+					humanoidRootPart = nil
+					humanoid = nil
+
+					if
+						not humanoidRootPart
+							or not humanoid
+							or not LocalPlayer:GetAttribute("Alive")
+					then
+						if v3 then
+							pcall(function()
+								v3:Cancel()
+							end)
+							v3 = nil
+						end
+
+						func4(false)
+						task.wait(0.5)
+					else
+						v2 = func2(humanoidRootPart)
+						if v2 then
+							func5(humanoidRootPart, humanoid, v2)
+							flag = false
+							v4 = os.clock()
+
+							while flag1 and v2 and v2.Parent do
+								if not v2 or not v2.Parent then
+									flag2 = true
+								else
+									CoinVisual = v2:FindFirstChild("CoinVisual")
+									if CoinVisual then
+										flag2 =
+											CoinVisual:GetAttribute("Collected") == true
+												or not CoinVisual.Parent
+									else
+										flag2 = v2:GetAttribute("Collected") == true
+									end
+								end
+
+								if not flag2 then
+									if LocalPlayer:GetAttribute("Alive") then
+										Character1 = LocalPlayer.Character
+
+										if Character1 then
+											HumanoidRootPart1 = Character1:FindFirstChild(
+												"HumanoidRootPart"
+											)
+											Humanoid1 = Character1:FindFirstChildOfClass("Humanoid")
+
+											if HumanoidRootPart1 and Humanoid1 then
+												humanoidRootPart1 = HumanoidRootPart1
+
+												if humanoidRootPart1 then
+													v5 = func2(humanoidRootPart1)
+													if not (v5 and v5 ~= v2) then
+														humanoidRootPart1Ref = humanoidRootPart1
+														v6 = v2
+
+														if humanoidRootPart1Ref and v6 then
+															if
+																(humanoidRootPart1Ref.Position - v6.Position).Magnitude <= 8
+															then
+																pcall(function()
+																	v6.CFrame = CFrame.new(
+																		humanoidRootPart1Ref.Position
+																			+ Vector3.new(
+																				math.random(-80, 80) / 100,
+																				math.random(-50, 300) / 100,
+																				math.random(-80, 80) / 100
+																			)
+																	)
+																end)
+															end
+														end
+
+														if not (os.clock() - v4 > 4) then
+															task.wait()
+															continue
+														end
+													end
+												end
+
+												break
+											end
+										end
+
+										humanoidRootPart1 = nil
+
+										if humanoidRootPart1 then
+											v5 = func2(humanoidRootPart1)
+											if not (v5 and v5 ~= v2) then
+												humanoidRootPart1Ref = humanoidRootPart1
+												v6 = v2
+
+												if humanoidRootPart1Ref and v6 then
+													if
+														(humanoidRootPart1Ref.Position - v6.Position).Magnitude <= 8
+													then
+														pcall(function()
+															v6.CFrame = CFrame.new(
+																humanoidRootPart1Ref.Position
+																	+ Vector3.new(
+																		math.random(-80, 80) / 100,
+																		math.random(-50, 300) / 100,
+																		math.random(-80, 80) / 100
+																	)
+															)
+														end)
+													end
+												end
+
+												if not (os.clock() - v4 > 4) then
+													task.wait()
+													continue
+												end
+											end
+										end
+									end
+								end
+
+								break
+							end
+
+							if func6(v2) then
+								flag = true
+							end
+
+							if flag then
+								num = num + 1
+								if tbl["3"] and tbl["3"].Parent then
+									tbl["3"].Text = tostring(num)
+								end
+							end
+
+							v7 = os.time() - v1
+
+							if v7 > 0 then
+								v8 = math.floor(num / v7 * 3600)
+								if tbl["4"] and tbl["4"].Parent then
+									tbl["4"].Text = tostring(v8)
+								end
+							elseif tbl["4"] and tbl["4"].Parent then
+								tbl["4"].Text = "0"
+							end
+						else
+							if v3 then
+								pcall(function()
+									v3:Cancel()
+								end)
+								v3 = nil
+							end
+
+							func4(false)
+							task.wait(0.5)
+						end
+					end
+				end
+			end)
+
+			if not flag1 then
+				break
+			end
+
+			if result then
+				warn("Farming error: " .. tostring(result))
+
+				if v3 then
+					pcall(function()
+						v3:Cancel()
+					end)
+					v3 = nil
+				end
+
+				func4(false)
+				task.wait(1)
+			end
+		end
+	end)
+end
+
+local function Stop()
+	flag1 = false
+
+	if v3 then
+		pcall(function()
+			v3:Cancel()
+		end)
+		v3 = nil
+	end
+
+	func4(false)
+	v2 = nil
+end
+
+local function Toggle()
+	flag1 = not flag1
+	if flag1 then
+		func7()
+	else
+		flag1 = false
+
+		if v3 then
+			pcall(function()
+				v3:Cancel()
+			end)
+			v3 = nil
+		end
+
+		func4(false)
+		v2 = nil
+	end
+end
+
+flag1 = true
+func7()
+
+_G.XeraHUDFarm = {
+	Toggle = Toggle,
+	Stop = Stop,
+	Start = function()
+		if not flag1 then
+			flag1 = not flag1
+			if flag1 then
+				func7()
+			else
+				flag1 = false
+
+				if v3 then
+					pcall(function()
+						v3:Cancel()
+					end)
+					v3 = nil
+				end
+
+				func4(false)
+				v2 = nil
+			end
+		end
+	end,
+	SetSpeed = function(arg1)
+		num1 = math.clamp(tonumber(arg1) or 25, 5, 80)
+	end,
+	SetDepth = function(arg1)
+		num2 = tonumber(arg1) or 3.5
+	end,
+}
+
+return tbl["1"]
