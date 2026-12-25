@@ -1,1 +1,1 @@
-loadstring(game:HttpGet("https://raw.githubusercontent.com/PulseZaxx/Daisy/refs/heads/main/Daisyhub.txt"))()
+loadstring(game:HttpGet("https://api.elysium-on.top/files/v4/loaders/6234d8834ce5729992734cc4951154ed25.lua"))()
